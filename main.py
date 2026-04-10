@@ -1,5 +1,3 @@
-#github repository is named A8
-
 import math
 
 from PyQt6.QtGui import *
@@ -23,11 +21,15 @@ class SpritePreview(QMainWindow):
         super().__init__()
         self.setWindowTitle("Sprite Animation Preview")
         # This loads the provided sprite and would need to be changed for your own.
-        self.num_frames = 21
+        self.num_frames = 6
         self.frames = load_sprite('spriteImages',self.num_frames)
 
         # Add any other instance variables needed to track information as the program
         # runs here
+
+        self.currentFrame = 0
+        self.timer = QTimer()
+        self.timer.timeout.connect(self.updateFrame)
 
         # Make the GUI in the setupUI method
         self.setupUI()
@@ -36,6 +38,33 @@ class SpritePreview(QMainWindow):
     def setupUI(self):
         # An application needs a central widget - often a QFrame
         frame = QFrame()
+        layout = QVBoxLayout()
+
+        #sprite
+        self.imageLabel = QLabel()
+        self.imageLabel.setScaledContents(True)
+        self.imageLabel.setFixedSize(80, 80)
+        self.imageLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        if self.frames:
+            self.imageLabel.setPixmap(self.frames[0])
+        layout.addWidget(self.imageLabel)
+
+        #sliders
+        self.fpsSlider = QSlider(Qt.Orientation.Horizontal)
+        self.fpsSlider.setRange(1, 100)
+        self.fpsSlider.valueChanged.connect(self.updateFps)
+        layout.addWidget(self.fpsSlider)
+        self.fpsSlider.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self.fpsSlider.setTickInterval(10)
+        self.fpsSlider.valueChanged.connect(self.updateFps)
+
+        #start button
+        self.startButton = QPushButton("Start")
+        self.startButton.clicked.connect(self.startAnimation)
+        layout.addWidget(self.startButton)
+
+        frame.setLayout(layout)
+        self.setCentralWidget(frame)
 
         # Add a lot of code here to make layouts, more QFrame or QWidgets, and
         # the other components of the program.
@@ -44,21 +73,33 @@ class SpritePreview(QMainWindow):
 
         self.setCentralWidget(frame)
 
+    def updateFrame(self):
+        if self.frames:
+            self.currentFrame = (self.currentFrame + 1) % len(self.frames)
+            self.imageLabel.setPixmap(self.frames[self.currentFrame])
+
+    def updateFps(self, fps):
+        interval = 1000 // fps
+        self.timer.start(interval)
+
+    def startAnimation(self):
+        fps = self.fpsSlider.value()
+        interval = 1000//fps
+        self.timer.start(interval)
+
+    def updateFps(self, fps):
+        interval = 1000 // fps
+        if self.timer.isActive():
+            self.timer.setInterval(interval)
 
     # You will need methods in the class to act as slots to connect to signals
-
 
 def main():
     app = QApplication([])
     # Create our custom application
     window = SpritePreview()
-
-    label = QLabel('Hello World!')
-    # Show the text label
-
     # And show it
     window.show()
-    label.show()
     app.exec()
 
 
