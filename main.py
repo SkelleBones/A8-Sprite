@@ -49,6 +49,11 @@ class SpritePreview(QMainWindow):
             self.imageLabel.setPixmap(self.frames[0])
         layout.addWidget(self.imageLabel)
 
+        #fps label
+        self.fpsNum = QLabel("FPS: 1")
+        self.fpsNum.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.fpsNum)
+
         #sliders
         self.fpsSlider = QSlider(Qt.Orientation.Horizontal)
         self.fpsSlider.setRange(1, 100)
@@ -58,11 +63,26 @@ class SpritePreview(QMainWindow):
         self.fpsSlider.setTickInterval(10)
         self.fpsSlider.valueChanged.connect(self.updateFps)
 
-        #start button
+        #start and stop button
         self.startButton = QPushButton("Start")
-        self.startButton.clicked.connect(self.startAnimation)
+        self.startButton.clicked.connect(self.toggleAnimation)
         layout.addWidget(self.startButton)
 
+        frame.setLayout(layout)
+        self.setCentralWidget(frame)
+
+        #pause button
+        self.pauseButton = QPushButton("Pause")
+        self.pauseButton.clicked.connect(self.stopAnimation)
+        layout.addWidget(self.pauseButton)
+
+        frame.setLayout(layout)
+        self.setCentralWidget(frame)
+
+        #exit button
+        self.exitButton = QPushButton("Exit")
+        self.exitButton.clicked.connect(self.close)
+        layout.addWidget(self.exitButton)
         frame.setLayout(layout)
         self.setCentralWidget(frame)
 
@@ -79,18 +99,29 @@ class SpritePreview(QMainWindow):
             self.imageLabel.setPixmap(self.frames[self.currentFrame])
 
     def updateFps(self, fps):
+        self.fpsNum.setText(f"FPS: {fps}")
         interval = 1000 // fps
-        self.timer.start(interval)
+        if self.timer.isActive():
+            self.timer.start(interval)
 
     def startAnimation(self):
         fps = self.fpsSlider.value()
         interval = 1000//fps
         self.timer.start(interval)
 
-    def updateFps(self, fps):
-        interval = 1000 // fps
+    def stopAnimation(self):
+        self.timer.stop()
+        self.startButton.setText("Start")
+
+    def toggleAnimation(self):
         if self.timer.isActive():
-            self.timer.setInterval(interval)
+            self.timer.stop()
+            self.startButton.setText("Start")
+        else:
+            fps = self.fpsSlider.value()
+            interval = 1000//fps
+            self.timer.start(interval)
+            self.startButton.setText("Stop")
 
     # You will need methods in the class to act as slots to connect to signals
 
