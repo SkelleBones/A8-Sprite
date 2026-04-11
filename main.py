@@ -1,3 +1,5 @@
+#name of repository is A8-Sprite
+
 import math
 
 from PyQt6.QtGui import *
