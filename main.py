@@ -24,9 +24,6 @@ class SpritePreview(QMainWindow):
         self.num_frames = 6
         self.frames = load_sprite('spriteImages',self.num_frames)
 
-        # Add any other instance variables needed to track information as the program
-        # runs here
-
         self.currentFrame = 0
         self.timer = QTimer()
         self.timer.timeout.connect(self.updateFrame)
@@ -86,13 +83,6 @@ class SpritePreview(QMainWindow):
         frame.setLayout(layout)
         self.setCentralWidget(frame)
 
-        # Add a lot of code here to make layouts, more QFrame or QWidgets, and
-        # the other components of the program.
-        # Create needed connections between the UI components and slot methods
-        # you define in this class.
-
-        self.setCentralWidget(frame)
-
     def updateFrame(self):
         if self.frames:
             self.currentFrame = (self.currentFrame + 1) % len(self.frames)
@@ -123,8 +113,6 @@ class SpritePreview(QMainWindow):
             self.timer.start(interval)
             self.startButton.setText("Stop")
 
-    # You will need methods in the class to act as slots to connect to signals
-
 def main():
     app = QApplication([])
     # Create our custom application
@@ -132,7 +120,6 @@ def main():
     # And show it
     window.show()
     app.exec()
-
 
 if __name__ == "__main__":
     main()
